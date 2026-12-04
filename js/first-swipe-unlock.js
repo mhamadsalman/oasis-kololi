@@ -41,6 +41,8 @@
   function eng() { return W[ENG]; }
   function top() { return W.pageYOffset || d.scrollTop || 0; }
   function lim() { return M.max(0, d.scrollHeight - W.innerHeight); }
+  /* every page move is instant: a site with html{scroll-behavior:smooth} would ease each one and lag behind the finger (Medicare, 2026-12-04) */
+  function go(y) { try { W.scrollTo({ top: y, left: 0, behavior: 'instant' }); } catch (x) { W.scrollTo(0, y); } }
   function find(l, i) { for (var k = 0; k < l.length; k++) if (l[k].identifier === i) return l[k]; return null; }
   /* an event's own time when it is on the page clock (a late handler must not shorten the swipe), else now */
   function T(e) { var n = performance.now(), t = e.timeStamp; return t > 0 && n - t >= 0 && n - t < 400 ? t : n; }
@@ -64,7 +66,7 @@
     if (!moved) { if (M.abs(dy) < 8 && M.abs(x0 - t.clientX) < 8) return; moved = true; slop = M.max(-8, M.min(8, dy)); }
     if (e.cancelable) e.preventDefault();
     S.push([T(e), t.clientY]); if (S.length > 16) S.shift();
-    W.scrollTo(0, M.max(0, M.min(lim(), s0 + dy - slop)));
+    go(M.max(0, M.min(lim(), s0 + dy - slop)));
   }
   function te(e) {
     if (id === null || !find(e.changedTouches, id)) return; id = null;
@@ -80,8 +82,8 @@
     W.addEventListener('touchstart', halt, P); W.addEventListener('wheel', halt, P); W.addEventListener('keydown', halt, P);
     raf = requestAnimationFrame(function f(now) {
       var k = M.exp(-M.max(0, now - tE) / TAU), y = a + v * TAU * (1 - k);
-      if (y <= 0 || y >= mx) { W.scrollTo(0, y <= 0 ? 0 : mx); halt(); return; }
-      W.scrollTo(0, y); if (M.abs(v) * k < .02) { halt(); return; }
+      if (y <= 0 || y >= mx) { go(y <= 0 ? 0 : mx); halt(); return; }
+      go(y); if (M.abs(v) * k < .02) { halt(); return; }
       raf = requestAnimationFrame(f);
     });
   }
