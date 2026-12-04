@@ -2,7 +2,7 @@
    Live: OasisSound.init() in the visitor's tap (init({audio:false}) skips recordings), then start('day'|'night').
    Offline: OasisSound.renderTimeline(events, seconds, sampleRate) -> Promise<AudioBuffer>.
    audio/day.m4a, night.m4a, waves.m4a are used only with init({audio:'audio/'}); by default everything is synthesised.
-   WEBSITE SOUND STANDARD (BUILD-BRIEF "Sound on websites", 2026-12-03): the page plays at -32 LUFS integrated, peak <= -10 dBFS,
+   WEBSITE SOUND STANDARD (BUILD-BRIEF "Sound on websites", 2026-12-03): the page plays at -32 LUFS integrated (this page: -36, the owner's note), peak <= -10 dBFS,
    set by LIVE_GAIN alone; no background music (the place's own sounds + small one-shots); no ConvolverNode (light on phones).
    Video: when window.__vt exists (tools/smooth.py's clock) every call is logged to window.__sndlog with the page time and
    window.__renderSound(events, seconds) renders the same soundtrack offline. */
@@ -10,8 +10,9 @@
 'use strict';
 const { sin, cos, pow, exp, sqrt, abs, floor, round, min, max, PI, tanh, sign, imul } = Math;
 
-// the page's level: felt, not heard (-32 LUFS on the page; checked by tools/smooth.py "PAGE SOUND LEVEL")
-const LIVE_GAIN = 0.2;
+// the page's level: felt, not heard. The owner asked for it lower (2026-12-04): -36 LUFS on this page, 4 dB under the
+// -32 house standard (0.2 x 10^(-4/20) = 0.126); the one master gain, never per sound
+const LIVE_GAIN = 0.126;
 const LEVELS = { master: 2.45, music: 0.21, wind: 0.18, birds: 0.19, water: 0.3, crickets: 0.08, frogs: 0.2,
   waves: 0.29, files: 1, reverb: 0.8, drop: 0.2, tick: 0.09, gen: 0.16, relay: 0.2, match: 0.22, boom: 0.42 };
 
