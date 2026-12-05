@@ -56,6 +56,8 @@
   function desk() { if (dead || eng()) release(); }
   function ts(e) {
     halt(); if (id !== null) return;
+    /* a tool panel over the page (the ?mix=1 mixer, data-fs-skip) keeps its own touches: its sliders are never a page swipe */
+    if (e.target && e.target.closest && e.target.closest('[data-fs-skip]')) return;
     var t = e.changedTouches[0]; id = t.identifier; x0 = t.clientX; y0 = t.clientY; s0 = top(); moved = false; S = [[T(e), y0]];
     /* the sound engine is built while the finger lands (silent, suspended), so the lift has nothing heavy left: resume and play */
     if (!pre && eng() && eng().ac) { pre = true; try { eng().ac(); } catch (x) { /* */ } }

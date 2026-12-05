@@ -7,7 +7,7 @@
 <meta name="description" content="Apartments with a pool on the Senegambia Strip in Kololi, The Gambia. Senegambia beach 900 m, the airport 20 minutes, a 24-hour generator. Stay a night, a month or a year.">
 <link rel="canonical" href="https://oasis.gm/">
 <meta name="theme-color" content="#04110f">
-<meta name="build" content="1205c">
+<meta name="build" content="1205d">
 <meta name="robots" content="noindex,nofollow">
 <script>document.documentElement.classList.add("hrise")</script>
 <script>/* afscroll.js (inline) */
@@ -137,6 +137,8 @@
   function desk() { if (dead || eng()) release(); }
   function ts(e) {
     halt(); if (id !== null) return;
+    /* a tool panel over the page (the ?mix=1 mixer, data-fs-skip) keeps its own touches: its sliders are never a page swipe */
+    if (e.target && e.target.closest && e.target.closest('[data-fs-skip]')) return;
     var t = e.changedTouches[0]; id = t.identifier; x0 = t.clientX; y0 = t.clientY; s0 = top(); moved = false; S = [[T(e), y0]];
     /* the sound engine is built while the finger lands (silent, suspended), so the lift has nothing heavy left: resume and play */
     if (!pre && eng() && eng().ac) { pre = true; try { eng().ac(); } catch (x) { /* */ } }
@@ -189,8 +191,8 @@
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500..700;1,500..700&text=0123456789&display=swap"></noscript>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js"></script>
-<script defer src="js/smart-sound.js?v=1205c"></script>
-<script defer src="sound.js?v=1205c"></script>
+<script defer src="js/smart-sound.js?v=1205d"></script>
+<script defer src="sound.js?v=1205d"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Hotel","@id":"https://oasis.gm/#hotel","name":"The Oasis Apartment Complex","alternateName":["The Oasis Kololi","Oasis Apartments Senegambia"],"description":"42 apartments (56 to 168 m², 1 or 2 bedrooms, most with a kitchen) around a pool in a palm garden on the Senegambia Strip in Kololi, The Gambia. Senegambia beach is 900 m away, Banjul International Airport about 20 minutes by car. 24-hour backup generator, 24-hour security and reception, elevator; restaurant, café, boutique and bank in the building. Stay a night, two weeks, a month or a year.","url":"https://oasis.gm/","telephone":"+220877766600","email":"info@oasis.gm","priceRange":"D4,500 to D9,800 a night","currenciesAccepted":"GMD, USD","numberOfRooms":42,"image":["https://oasis.gm/img/r5/night-l.jpg","https://oasis.gm/img/og.jpg"],"address":{"@type":"PostalAddress","streetAddress":"Bertil Harding Highway, Senegambia Strip","addressLocality":"Kololi","addressRegion":"Kanifing Municipality","addressCountry":"GM"},"geo":{"@type":"GeoCoordinates","latitude":13.4419909,"longitude":-16.7203473},"hasMap":"https://www.google.com/maps/search/?api=1&query=13.4419909,-16.7203473","openingHoursSpecification":{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],"opens":"00:00","closes":"23:59"},"amenityFeature":[{"@type":"LocationFeatureSpecification","name":"24-hour backup generator","value":true},{"@type":"LocationFeatureSpecification","name":"Outdoor swimming pool in a palm garden","value":true},{"@type":"LocationFeatureSpecification","name":"Pool bar","value":true},{"@type":"LocationFeatureSpecification","name":"24-hour security","value":true},{"@type":"LocationFeatureSpecification","name":"24-hour reception","value":true},{"@type":"LocationFeatureSpecification","name":"Elevator","value":true},{"@type":"LocationFeatureSpecification","name":"Kitchen in most apartments","value":true},{"@type":"LocationFeatureSpecification","name":"Air conditioning","value":true},{"@type":"LocationFeatureSpecification","name":"Satellite TV","value":true},{"@type":"LocationFeatureSpecification","name":"Free WiFi at the pool","value":true},{"@type":"LocationFeatureSpecification","name":"Parking","value":true},{"@type":"LocationFeatureSpecification","name":"Housekeeping and laundry","value":true},{"@type":"LocationFeatureSpecification","name":"Bank, restaurant, café and boutique in the building","value":true}],"makesOffer":[{"@type":"Offer","name":"1 bedroom, no kitchen","priceSpecification":{"@type":"UnitPriceSpecification","price":4500,"priceCurrency":"GMD","unitText":"night"}},{"@type":"Offer","name":"1 bedroom with kitchen","priceSpecification":{"@type":"UnitPriceSpecification","price":5500,"priceCurrency":"GMD","unitText":"night"}},{"@type":"Offer","name":"Family room with kitchen","priceSpecification":{"@type":"UnitPriceSpecification","price":6600,"priceCurrency":"GMD","unitText":"night"}},{"@type":"Offer","name":"2 bedrooms with kitchen","priceSpecification":{"@type":"UnitPriceSpecification","price":9800,"priceCurrency":"GMD","unitText":"night"}}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
 {"@type":"Question","name":"How far are the beach and the airport?","acceptedAnswer":{"@type":"Answer","text":"Senegambia beach is 900 m away: about 12 minutes on foot, or 2 minutes by car. Banjul International Airport is about 20 minutes by car without traffic."}},
@@ -422,7 +424,7 @@ body.hold #bar{transform:translateY(110%)}
 .chipsL span{font:600 15px/1 var(--sans);padding:10px 12px;border-radius:999px;background:#eef7f6;color:#0b4f55}
 .info .from{margin-top:16px;font-size:18px;color:#2c3b38}
 .info .from b{display:block;font:400 34px/1.05 var(--serif);color:var(--ink)}
-.info .two2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.info .two2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:16px}
 .info .two2 .btn{min-height:60px;padding:0 12px;font-size:17px}
 .btn.ink{background:var(--ink);color:#fff}
 .btn.line{border:2px solid rgba(4,17,15,.25);color:var(--ink)}
@@ -774,7 +776,7 @@ footer{position:relative;padding:22px 0 30px;background:var(--ink)}
 .date{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:60px;padding:0 14px;border-radius:16px;border:2px solid rgba(4,17,15,.18);background:#fffdf8}
 .date b{font:700 18px/1.2 var(--sans);color:var(--ink)}
 .date small{font:600 16px/1.2 var(--sans);color:#2c3b38;text-align:right}
-.book .date input[type=date]{position:absolute;inset:0;width:100%;height:100%;min-height:0;border:0;padding:0;opacity:0;cursor:pointer}
+.book .date input[type=date]{position:absolute;inset:0;width:100%;height:100%;min-width:0;min-height:0;border:0;padding:0;opacity:0;cursor:pointer;-webkit-appearance:none;appearance:none}.book .date input[type=date]::-webkit-date-and-time-value{text-align:left}
 .hanger .xtra{margin-top:14px;font-size:15px}
 .hanger .send{margin-top:12px}
 .side{max-width:430px;margin:18px auto 0}
@@ -1417,13 +1419,26 @@ function boom(){if(boomed)return; boomed=true; T.forEach(clearTimeout); T=[];
   later(function(){dark.classList.add("fade")},2200);
   later(function(){back.classList.remove("v")},3600);
   later(function(){busy=false; dark.classList.remove("boom","fade"); fx.classList.remove("lit"); lockS(0)},4100)}
-cut.addEventListener("click",function(e){e.stopPropagation(); if(busy)return; busy=true; boomed=false; soundStart(); cut.classList.add("off"); if(soundOn&&SND)SND.powerCut();
-  lockS(1); candle.classList.remove("out","v"); QA(".cutw p",fx).forEach(function(p){p.classList.remove("v")}); back.classList.remove("v"); fx.classList.remove("lit"); dark.classList.remove("fade"); dark.classList.add("dark");
+/* it plays BY ITSELF once per visit (law 7d, his words «the turn off generator should happen automatically»): when the section is
+   ~60% on screen and the visitor has settled 0.6 s (a fast flick past does not fire it); with sound if it is unlocked, silent
+   if not; the switch then reads "See it again" to replay on demand. Reduced motion: the switch only, as before. */
+var cutAuto=false;
+function played(){Q(".pcut b").textContent="See it again"; Q(".pcut small").textContent="Tap the switch to replay."; cut.setAttribute("aria-label","Play the power cut again")}
+cut.addEventListener("click",function(e){e.stopPropagation(); soundStart(); runCut(true)});
+if(!reduce&&"IntersectionObserver" in window)(function(){var tm=0, done=false;
+  var io=new IntersectionObserver(function(es){var e=es[0]; if(done)return;
+    var vis=e.isIntersecting?e.intersectionRect.height/Math.max(1,Math.min(e.boundingClientRect.height,innerHeight)):0; if(vis>=.6){if(!tm)tm=setTimeout(function(){tm=0; if(done||busy)return; done=true; io.disconnect(); cutAuto=true; runCut(false)},600)}
+    else{clearTimeout(tm); tm=0}},{threshold:[0,.1,.2,.3,.4,.5,.6,.7,.8,.9,1]});
+  io.observe(Q("#darkF")||dark);
+  /* scrolled away while it plays by itself: the lights come straight back, so the page is never left dark */
+  new IntersectionObserver(function(es){if(!es[0].isIntersecting&&busy&&!boomed&&cutAuto)boom()},{threshold:0}).observe(dark)})();
+function runCut(manual){if(busy)return; busy=true; boomed=false; cutAuto=!manual; played(); cut.classList.add("off"); if(soundOn&&SND)SND.powerCut();
+  if(manual){lockS(1)} candle.classList.remove("out","v"); QA(".cutw p",fx).forEach(function(p){p.classList.remove("v")}); back.classList.remove("v"); fx.classList.remove("lit"); dark.classList.remove("fade"); dark.classList.add("dark");
   later(function(){Q(".l1",fx).classList.add("v")},300);
   later(function(){Q(".l2",fx).classList.add("v"); candle.classList.add("v")},1200);
   later(function(){Q(".l3",fx).classList.add("v")},2400);
   later(function(){dark.classList.add("rumble")},3800);
-  later(boom,4800)});
+  later(boom,4800)}
 fx.addEventListener("click",function(){if(!busy||boomed)return; if(soundOn&&SND&&SND.skip)SND.skip(); boom()});
 
 /* ---------- booking, for one thumb: the door hanger holds the choices, the price rolls as you choose,
