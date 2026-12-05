@@ -7,7 +7,7 @@
 <meta name="description" content="Apartments with a pool on the Senegambia Strip in Kololi, The Gambia. Senegambia beach 900 m, the airport 20 minutes, a 24-hour generator. Stay a night, a month or a year.">
 <link rel="canonical" href="https://oasis.gm/">
 <meta name="theme-color" content="#04110f">
-<meta name="build" content="1205b">
+<meta name="build" content="1205c">
 <meta name="robots" content="noindex,nofollow">
 <script>document.documentElement.classList.add("hrise")</script>
 <script>/* afscroll.js (inline) */
@@ -189,7 +189,8 @@
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500..700;1,500..700&text=0123456789&display=swap"></noscript>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js"></script>
-<script defer src="sound.js?v=1205b"></script>
+<script defer src="js/smart-sound.js?v=1205c"></script>
+<script defer src="sound.js?v=1205c"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Hotel","@id":"https://oasis.gm/#hotel","name":"The Oasis Apartment Complex","alternateName":["The Oasis Kololi","Oasis Apartments Senegambia"],"description":"42 apartments (56 to 168 m², 1 or 2 bedrooms, most with a kitchen) around a pool in a palm garden on the Senegambia Strip in Kololi, The Gambia. Senegambia beach is 900 m away, Banjul International Airport about 20 minutes by car. 24-hour backup generator, 24-hour security and reception, elevator; restaurant, café, boutique and bank in the building. Stay a night, two weeks, a month or a year.","url":"https://oasis.gm/","telephone":"+220877766600","email":"info@oasis.gm","priceRange":"D4,500 to D9,800 a night","currenciesAccepted":"GMD, USD","numberOfRooms":42,"image":["https://oasis.gm/img/r5/night-l.jpg","https://oasis.gm/img/og.jpg"],"address":{"@type":"PostalAddress","streetAddress":"Bertil Harding Highway, Senegambia Strip","addressLocality":"Kololi","addressRegion":"Kanifing Municipality","addressCountry":"GM"},"geo":{"@type":"GeoCoordinates","latitude":13.4419909,"longitude":-16.7203473},"hasMap":"https://www.google.com/maps/search/?api=1&query=13.4419909,-16.7203473","openingHoursSpecification":{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],"opens":"00:00","closes":"23:59"},"amenityFeature":[{"@type":"LocationFeatureSpecification","name":"24-hour backup generator","value":true},{"@type":"LocationFeatureSpecification","name":"Outdoor swimming pool in a palm garden","value":true},{"@type":"LocationFeatureSpecification","name":"Pool bar","value":true},{"@type":"LocationFeatureSpecification","name":"24-hour security","value":true},{"@type":"LocationFeatureSpecification","name":"24-hour reception","value":true},{"@type":"LocationFeatureSpecification","name":"Elevator","value":true},{"@type":"LocationFeatureSpecification","name":"Kitchen in most apartments","value":true},{"@type":"LocationFeatureSpecification","name":"Air conditioning","value":true},{"@type":"LocationFeatureSpecification","name":"Satellite TV","value":true},{"@type":"LocationFeatureSpecification","name":"Free WiFi at the pool","value":true},{"@type":"LocationFeatureSpecification","name":"Parking","value":true},{"@type":"LocationFeatureSpecification","name":"Housekeeping and laundry","value":true},{"@type":"LocationFeatureSpecification","name":"Bank, restaurant, café and boutique in the building","value":true}],"makesOffer":[{"@type":"Offer","name":"1 bedroom, no kitchen","priceSpecification":{"@type":"UnitPriceSpecification","price":4500,"priceCurrency":"GMD","unitText":"night"}},{"@type":"Offer","name":"1 bedroom with kitchen","priceSpecification":{"@type":"UnitPriceSpecification","price":5500,"priceCurrency":"GMD","unitText":"night"}},{"@type":"Offer","name":"Family room with kitchen","priceSpecification":{"@type":"UnitPriceSpecification","price":6600,"priceCurrency":"GMD","unitText":"night"}},{"@type":"Offer","name":"2 bedrooms with kitchen","priceSpecification":{"@type":"UnitPriceSpecification","price":9800,"priceCurrency":"GMD","unitText":"night"}}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
 {"@type":"Question","name":"How far are the beach and the airport?","acceptedAnswer":{"@type":"Answer","text":"Senegambia beach is 900 m away: about 12 minutes on foot, or 2 minutes by car. Banjul International Airport is about 20 minutes by car without traffic."}},
@@ -1394,11 +1395,16 @@ var sio=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isInt
   if(lastSec!==e.target){if(lastSec&&SND.moment)SND.moment(secs.indexOf(e.target)); lastSec=e.target}})},{rootMargin:"-45% 0px -45% 0px"});
 secs.forEach(function(s){sio.observe(s)});
 
-/* ---------- the night picture opens from a card to full bleed as it arrives (Africell's colour bands) ---------- */
-(function(){var f=Q("#darkF"); if(!f||reduce)return; var on=false, raf=0;
-  var A=window.AfScroll;function upd(now){raf=0; var r=f.getBoundingClientRect(), vh=innerHeight, top=r.top-(A?A.ahead(now||performance.now()):0), p=clamp((vh-top)/(vh*.6),0,1); f.style.setProperty("--ins",((1-p)*5).toFixed(2)+"%"); f.style.setProperty("--rad",((1-p)*32).toFixed(1)+"px")}
-  new IntersectionObserver(function(es){on=es[0].isIntersecting; if(on)upd()},{rootMargin:"10% 0px"}).observe(f);
-  addEventListener("scroll",function(){if(on&&!raf)raf=requestAnimationFrame(upd)},{passive:true}); if(A&&A.touch)A.on(function(y,now){if(on)upd(now)}); upd()})();
+/* ---------- the night picture opens from a card to full bleed as it arrives (Africell's colour bands) - law 7g, no half
+   states: once it peeks in (top above 92% of the screen) it opens on a clock (1.5 s, eased) wherever the finger stopped;
+   back below the screen it closes to the card again for the next visit ---------- */
+(function(){var f=Q("#darkF"); if(!f||reduce)return; var on=false, raf=0, p=0, tgt=0, p0=0, t0=0, run=0;
+  function draw(){f.style.setProperty("--ins",((1-p)*5).toFixed(2)+"%"); f.style.setProperty("--rad",((1-p)*32).toFixed(1)+"px")}
+  function tick(now){var k=Math.min(1,Math.max(0,(now-t0)/(tgt?1500:700))), e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2; p=p0+(tgt-p0)*e; draw(); run=k<1?requestAnimationFrame(tick):0}
+  function go(v){if(v===tgt)return; tgt=v; p0=p; t0=performance.now(); if(!run)run=requestAnimationFrame(tick)}
+  function chk(){raf=0; var r=f.getBoundingClientRect(), vh=innerHeight; if(r.top<vh*.92)go(1); else if(r.top>=vh)go(0)}
+  new IntersectionObserver(function(es){on=es[0].isIntersecting; chk()},{rootMargin:"10% 0px"}).observe(f);
+  addEventListener("scroll",function(){if(on&&!raf)raf=requestAnimationFrame(chk)},{passive:true}); draw(); chk()})();
 
 /* ---------- THE POWER CUT: the lights of the picture go out; the lines stay long enough to read, on a solid dark plate;
    then the lights come back on HER building, floor by floor, and the real pool returns. Tap to skip. ---------- */

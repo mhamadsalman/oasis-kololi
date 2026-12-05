@@ -12,9 +12,9 @@ const { sin, cos, pow, exp, sqrt, abs, floor, round, min, max, PI, tanh, sign, i
 
 // the page's level: felt, not heard. The owner asked for it lower (2026-12-04): -36 LUFS on this page, 4 dB under the
 // -32 house standard (0.2 x 10^(-4/20) = 0.126); the one master gain, never per sound
-const LIVE_GAIN = 0.126;
-const LEVELS = { master: 2.45, music: 0.21, wind: 0.18, birds: 0.19, water: 0.3, crickets: 0.08, frogs: 0.2,
-  waves: 0.29, files: 1, reverb: 0.8, drop: 0.2, tick: 0.09, gen: 0.16, relay: 0.2, match: 0.22, boom: 0.42 };
+const LIVE_GAIN = 0.098;
+const LEVELS = { master: 2.45, music: 0.1, wind: 0.18, birds: 0.17, water: 0.3,
+  waves: 0.29, files: 1, reverb: 0.8, drop: 0.12, tick: 0.054, gen: 0.16, relay: 0.2, match: 0.22, boom: 0.42 };
 
 // kora: F pentatonic, thumb (bass) and index (treble) lines interlocking; 4 bars, 2 variants, an answer phrase
 const SCALE = [41, 43, 45, 48, 50, 53, 55, 57, 60, 62, 65, 67, 69, 72, 74, 77, 79];
@@ -164,16 +164,33 @@ function Engine(ctx, opt) {
   const comp = ctx.createDynamicsCompressor();
   comp.threshold.value = -18; comp.knee.value = 12; comp.ratio.value = 2.5; comp.attack.value = 0.01; comp.release.value = 0.3;
   comp.connect(G(0.5, clip));
-  const master = G(L.master, F('highpass', 35, -3, comp)), dry = G(1, master), sfx = G(1, master);
+  const master = G(L.master, F('highpass', 35, -3, comp)), dry = G(1, master), sfx = G(1);
   const dl = ctx.createDelay(0.5); dl.delayTime.value = 0.093; const dlF = F('lowpass', 2400, 0), dlB = G(0.36);
   dl.connect(dlF); dlF.connect(dlB); dlB.connect(dl);
   const revIn = G(0.6, dl), revG = G(1, G(L.reverb * 0.55, master)); dlF.connect(revG);
 
-  const ambIn = G(1), ambF = F('lowpass', 18000, 0), ambL = G(1), aSt = G(0, dry);
-  ambIn.connect(ambF); ambF.connect(ambL); ambL.connect(aSt); aSt.connect(G(0.2, revIn));
+  const ambIn = G(1), ambF = F('lowpass', 18000, 0), ambL = G(1), ambOut = G(1), aSt = G(0, ambOut);
+  ambIn.connect(ambF); ambF.connect(ambL); ambL.connect(aSt);
   const musIn = G(1), mLP = F('lowpass', 3500, -1), warm = F('peaking', 250, 0.8), mL = G(1), mSt = G(0);
   warm.gain.value = 3; musIn.connect(F('highpass', 75, -3, mLP)); mLP.connect(warm); warm.connect(mL); mL.connect(mSt);
-  mSt.connect(G(L.music, dry)); mSt.connect(G(L.music * 0.6, revIn));
+  const musOut = G(1); mSt.connect(musOut);
+  // SMART SOUND (law 13, tools\smart-sound.js): the kora breathes (a slow 9 dB dip after 40 s, back on a new section),
+  // each section has its mood, prices/FAQ read quieter after 3 s still, 60 s idle fades to a near-silent bed, taps vary and never stack.
+  // The place's sound (wind, water, birds, sea) rides the 'pulse' bus with no beat: moods and idle shape it. Offline renders skip it.
+  const musTo = n => { n.connect(G(L.music, dry)); n.connect(G(L.music * 0.6, revIn)); }, ambTo = n => { n.connect(dry); n.connect(G(0.2, revIn)); };
+  const SSF = W.SmartSound && !(W.OfflineAudioContext && ctx instanceof W.OfflineAudioContext) && typeof document !== 'undefined';
+  const QS = s => document.querySelector(s);
+  const ss = SSF ? W.SmartSound({ ctx, music: musOut, musicOut: musTo, pulse: ambOut, pulseOut: ambTo, fx: sfx, fxOut: n => n.connect(master),
+    firePulse: () => {}, musicTone: mLP.frequency,
+    moods: { fwd: { hb: 0, mus: 0, tone: 1, hlp: 9000 },        // the hero: the pool, full air
+             map: { hb: -3, mus: 0, tone: 1.1, hlp: 6000 },     // the sunset dial: the kora a touch brighter
+             garden: { hb: 0, mus: -1, tone: 1, hlp: 9000 },    // her place: the garden leads
+             room: { hb: -6, mus: -1, tone: 0.8, hlp: 1200 },   // the apartments: the outside behind the glass
+             night: { hb: -1, mus: -3, tone: 0.75, hlp: 4500 }, // the generator night: hushed
+             read: { hb: -3, mus: -2, tone: 0.9, hlp: 5000 } }, // prices, FAQ: reading mode on top after 3 s still
+    sections: [['#hero', 'fwd'], ['#where', 'map'], ['#place', 'garden'], ['#space', 'room'], ['#dark', 'night'], ['#stay', 'read'], ['#faq', 'read']]
+      .map(a => ({ el: QS(a[0]), mood: a[1] })).filter(a => a.el) }) : null;
+  if (!ss) { musTo(musOut); ambTo(ambOut); sfx.connect(master); }
   const bassB = Pn(-0.18, musIn), trebB = Pn(0.22, G(0.85, musIn));
 
   const dayB = G(1, ambIn), nightB = G(0, ambIn), birdB = G(0.55, dayB);
@@ -205,14 +222,7 @@ function Engine(ctx, opt) {
   const waveG = G(0.12, sWave), waveLP = F('lowpass', 280, -1, waveG); loop(brown, G(L.waves * 1.6, waveLP));
   const washG = G(0, sWave); loop(pink, G(L.waves * 1.3, F('bandpass', 2400, 0.5, washG)), 0.9);
   loop(brown, G(L.waves * 0.45, F('lowpass', 200, -3, sWave)), 0.77);
-  // night: crickets and a tree-cricket trill
-  const crk = G(L.crickets, F('lowpass', 7000, -3, sNight));
-  [[4400, -0.6, 0.62], [4780, 0.5, 0.81], [5050, -0.12, 0.53], [3950, 0.8, 0.95]].forEach(v => {
-    const o = ctx.createOscillator(), g = G(0, Pn(v[1], crk)); o.frequency.value = v[0] * (0.98 + R() * 0.04); o.connect(g); o.start(0);
-    loop(pulseBuf(ctx, R, { secs: 4 + R() * 3, every: v[2], n: 3, rate: 28 + R() * 8, w: 0.016 }), G(0.6 + R() * 0.4, g.gain));
-  });
-  { const o = ctx.createOscillator(), g = G(0, Pn(-0.35, crk)); o.frequency.value = 2900; o.connect(g); o.start(0);
-    loop(pulseBuf(ctx, R, { secs: 13, every: 4.6, n: 80, rate: 42, w: 0.012 }), G(0.5, g.gain)); }
+  // night: no night bugs - the night is the slower kora, soft air and the pool
 
   function tone(to, t, d, f0, f1, a, sh, o) {
     o = o || {};
@@ -260,22 +270,6 @@ function Engine(ctx, opt) {
     else if (R() < 0.3) len += 0.4 + phrase(t + len + 0.4, BIRDS[R() * BIRDS.length | 0]);
     return len + 1.6 + R() * 5;
   }
-  // tree frogs (tinks) and one croaker
-  const FROGS = [[2150, -0.5, 0.5], [2480, 0.6, 0.4], [2850, 0.1, 0.3], [0, -0.3, 0.55]];
-  function frogs(t) {
-    if (S.mode !== 'night' || S.has.night) return 2;
-    const fr = FROGS[R() * 4 | 0], o = G(fr[2] * L.frogs); o.connect(F('lowpass', 4500, -1, Pn(fr[1], sNight)));
-    let tt = t;
-    if (fr[0]) { const f = fr[0] * (0.97 + R() * 0.06); for (let i = 2 + (R() * 5 | 0); i--;) { tone(o, tt, 0.05, f, f * 0.8, 0.7 + R() * 0.3, PL); tone(o, tt, 0.035, f * 2.01, f * 1.6, 0.1, PL); tt += 0.14 + R() * 0.08; } }
-    else for (let k = 1 + (R() * 2 | 0); k--;) {
-      const d = 0.45 + R() * 0.3, c = ctx.createOscillator(), am = ctx.createOscillator(), g = G(0), a = G(0.5, o);
-      c.type = 'triangle'; c.frequency.value = 300 + R() * 60; am.type = 'square'; am.frequency.value = 19 + R() * 5;
-      am.connect(G(0.5, a.gain)); c.connect(g); g.connect(a); g.gain.setValueCurveAtTime(sc(SO, 0.8), tt, d);
-      c.start(tt); am.start(tt); c.stop(tt + d + 0.01); am.stop(tt + d + 0.01); track(c, tt + d); track(am, tt + d);
-      tt += d + 0.35 + R() * 0.3;
-    }
-    return tt - t + 1.2 + R() * 3.5;
-  }
   function lap(t) {
     const d = 0.25 + R() * 0.45, s = ctx.createBufferSource(), g = G(0, waterIn); s.buffer = pink;
     s.connect(F('bandpass', 280 + R() * 520, 1.4 + R() * 1.6, g)); g.gain.setValueCurveAtTime(sc(SO, 0.5 + R() * 0.5), t, d);
@@ -292,7 +286,7 @@ function Engine(ctx, opt) {
     waveG.gain.setValueCurveAtTime(B, t, per); waveLP.frequency.setValueCurveAtTime(Q, t, per); washG.gain.setValueCurveAtTime(Wa, t, per);
     return per + 0.003;
   }
-  const gens = [{ next: 0, fn: birds }, { next: 0, fn: frogs }, { next: 0, fn: lap }, { next: 0, fn: wave }];
+  const gens = [{ next: 0, fn: birds }, { next: 0, fn: lap }, { next: 0, fn: wave }];
 
   const M = { next: 0, step: 0, bar: 0, cyc: 0 };
   function step(t, sd) {
@@ -311,7 +305,7 @@ function Engine(ctx, opt) {
     const n = S.mode === 'night', h = S.has, b = S.scene === 'beach', r = S.scene === 'room', x = S.depth;
     const V = { day: n ? 0 : 1, night: n ? 1 : 0, sDay: h.day ? 0 : 1, fDay: h.day ? 1 : 0, sNight: h.night ? 0 : 1, fNight: h.night ? 1 : 0,
       sWave: h.waves ? 0 : 1, fWave: h.waves ? 1 : 0, birds: (0.55 + 0.45 * x) * (b ? 0.3 : 1), beach: b ? 1 : 0,
-      wind: n ? (h.night ? 0 : 0.45) : (h.day ? 0 : 1), windF: n ? 1000 : 1700, water: (0.4 + 0.6 * x) * (n ? 0.7 : 1) * (b ? 0.2 : 1),
+      wind: n ? (h.night ? 0 : 0.7) : (h.day ? 0 : 1), windF: n ? 900 : 1700, water: (0.4 + 0.6 * x) * (n ? 0.7 : 1) * (b ? 0.2 : 1),
       waterF: 1200 + 3800 * x, ambF: r ? 900 : 18000, amb: r ? 0.8 : 1, mus: n ? 0.75 : 1, musF: n ? 2300 : 3500, tempo: n ? 64 : 80 };
     for (const k in V) P[k].to(V[k], t, d, /F$/.test(k) ? 'exp' : (lin || k === 'tempo') ? 0 : 'eq');
   }
@@ -352,17 +346,17 @@ function Engine(ctx, opt) {
     t = T(t); if (S.started) return E.setMode(m, t);
     S.started = true; S.mode = m === 'night' ? 'night' : 'day';
     for (const k in S.files) attach(k, t);
-    upd(t, 0.02); lvl.to(LIVE_GAIN, t, 0.6, 'eq'); aStart.to(1, t, 2.5, 'eq'); mStart.to(1, t, 2.5, 'eq');
+    upd(t, 0.02); lvl.to(LIVE_GAIN, t, 1.8, 'eq'); if (ss) ss.start(); aStart.to(1, t, 2.5, 'eq'); mStart.to(1, t, 2.5, 'eq');
     Object.assign(M, { next: t + 0.9, step: 0, bar: 0, cyc: 0 });
-    gens[0].next = t + 0.8 + R() * 1.2; gens[1].next = t + 0.3 + R(); gens[2].next = t + 0.2; gens[3].next = t + R();
+    gens[0].next = t + 0.8 + R() * 1.2; gens[1].next = t + 0.2; gens[2].next = t + R();
   };
   E.setMode = (m, t) => { S.mode = m === 'night' ? 'night' : 'day'; upd(T(t), 2); };
   E.setDepth = (x, t, d) => { S.depth = clamp(+x || 0, 0, 1); upd(T(t), d != null ? d : 0.35, 1); };
   E.setScene = (n, t) => { S.scene = n === 'beach' || n === 'room' ? n : 'garden'; upd(T(t), 2.5); };
   E.mute = (b, t) => mute.to(b ? 0 : 1, T(t), 0.3, 'eq');
   E.drop = (p, t) => {
-    t = T(t); NT = true;
-    const v = 0.93 + R() * 0.14, a = L.drop, o = Pn(clamp(+p || 0, -1, 1) * 0.85, sfx); o.connect(G(0.55, revIn));
+    t = T(t); const q = ss ? ss.tap(t, 0.2) : { rate: 1, gain: 1 }; if (!q) return; NT = true;
+    const v = (0.93 + R() * 0.14) * q.rate, a = L.drop * q.gain, o = Pn(clamp(+p || 0, -1, 1) * 0.85, sfx); o.connect(G(0.55, revIn));
     hit(o, t, 0.005, 3200, 0.16 * a);
     tone(o, t + 0.002, 0.15, 640 * v, 1700 * v, 0.6 * a, PL, { pd: 0.045 });
     tone(o, t + 0.009, 0.08, 1300 * v, 2600 * v, 0.16 * a, PL, { pd: 0.03 });
@@ -370,15 +364,15 @@ function Engine(ctx, opt) {
     NT = false;
   };
   E.tick = t => {
-    t = T(t); NT = true; const o = G(L.tick, sfx); o.connect(G(0.15, revIn));
+    t = T(t); const q = ss ? ss.tap(t, 0.06) : { rate: 1, gain: 1 }; if (!q) return; NT = true; const o = G(L.tick * q.gain, sfx); o.connect(G(0.15, revIn));
     tone(o, t, 0.05, 1480, 1400, 0.7, PL); tone(o, t, 0.03, 3950, 3800, 0.15, PL); hit(o, t, 0.006, 5200, 0.25); NT = false;
   };
   const whoosh = (t, d, up, a) => { const s = ctx.createBufferSource(), g = G(0, sfx), b = F('bandpass', up ? 380 : 2400, 1.1, g); s.buffer = pink; s.connect(b);
     b.frequency.setValueAtTime(up ? 380 : 2400, t); b.frequency.exponentialRampToValueAtTime(up ? 2400 : 420, t + d);
     g.gain.setValueCurveAtTime(sc(SO, a), t, d); s.start(t, R() * 5); s.stop(t + d + 0.01); track(s, t + d); };
-  E.hello = t => { t = T(t); NT = true; whoosh(t, 0.9, true, 0.22); const o = G(0.5, sfx); o.connect(G(0.3, revIn));
+  E.hello = t => { t = T(t); if (ss) ss.duck(t); NT = true; whoosh(t, 0.9, true, 0.22); const o = G(0.5, sfx); o.connect(G(0.3, revIn));
     tone(o, t + 0.72, 0.5, 110, 46, 0.5, PL); hit(o, t + 0.72, 0.12, 420, 0.25); NT = false; };
-  E.moment = (i, t) => { t = T(t); NT = true; i = (+i || 0) % 5; whoosh(t, 0.55, i % 2 === 0, 0.12);
+  E.moment = (i, t) => { t = T(t); if (ss) ss.duck(t); NT = true; i = (+i || 0) % 5; whoosh(t, 0.55, i % 2 === 0, 0.12);
     const f = [880, 988, 1175, 1319, 1047][i], o = G(0.09, sfx); o.connect(G(0.4, revIn));
     tone(o, t + 0.4, 0.6, f, f, 0.7, PL); tone(o, t + 0.4, 0.25, f * 3, f * 3, 0.08, PL); NT = false; };
   // the power-cut comedy (4-5 s): clunk + silence, a match for the candle, the generator cranks, catches -> BOOM, everything back
